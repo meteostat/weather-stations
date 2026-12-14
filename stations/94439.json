@@ -1,17 +1,18 @@
 {
     "id": "94439",
     "name": {
-        "en": "Wiluna Airport"
+        "en": "Wiluna"
     },
     "country": "AU",
     "region": "WA",
     "identifiers": {
-        "wmo": "95439",
-        "ghcn": "ASN00013012"
+        "wmo": "94439",
+        "ghcn": "ASN00013012",
+        "ghcnh": "ASN00013012"
     },
     "location": {
-        "latitude": -26.6,
-        "longitude": 120.2,
+        "latitude": -26.5833,
+        "longitude": 120.2167,
         "elevation": 521
     },
     "timezone": "Australia/Perth"

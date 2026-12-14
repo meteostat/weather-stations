@@ -1,17 +1,18 @@
 {
     "id": "95775",
     "name": {
-        "en": "Maitland Airport"
+        "en": "Maitland"
     },
     "country": "AU",
     "region": "NSW",
     "identifiers": {
-        "wmo": "94650",
-        "ghcn": "ASN00061388"
+        "wmo": "95775",
+        "ghcn": "ASN00061388",
+        "ghcnh": "ASN00061388"
     },
     "location": {
-        "latitude": -32.7,
-        "longitude": 151.5,
+        "latitude": -32.7428,
+        "longitude": 151.5683,
         "elevation": 5
     },
     "timezone": "Australia/Sydney"
