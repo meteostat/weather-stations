@@ -1,22 +1,22 @@
 {
     "id": "94203",
     "name": {
-        "en": "Broome Port"
+        "en": "Broome Airport"
     },
     "country": "AU",
     "region": "WA",
     "identifiers": {
-        "wmo": "95202",
+        "wmo": "94203",
         "icao": "YBRM",
         "iata": "BME",
         "ghcn": "ASN00003003",
         "usaf": "942030",
         "mosmix": "94203",
-        "ghcnh": "ASN00003102"
+        "ghcnh": "ASN00003003"
     },
     "location": {
-        "latitude": -18.0,
-        "longitude": 122.2,
+        "latitude": -17.95,
+        "longitude": 122.2167,
         "elevation": 17
     },
     "timezone": "Australia/Perth"
