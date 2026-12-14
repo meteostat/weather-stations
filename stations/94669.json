@@ -1,20 +1,20 @@
 {
     "id": "94669",
     "name": {
-        "en": "Port Pirie Airport AWS"
+        "en": "Port Pirie"
     },
     "country": "AU",
     "region": "SA",
     "identifiers": {
-        "wmo": "99749",
+        "wmo": "94669",
         "iata": "PPI",
         "ghcn": "ASN00021043",
         "mosmix": "94669",
-        "ghcnh": "ASN00021139"
+        "ghcnh": "ASN00021043"
     },
     "location": {
-        "latitude": -33.2,
-        "longitude": 138.0,
+        "latitude": -33.1833,
+        "longitude": 138.0167,
         "elevation": 3
     },
     "timezone": "Australia/Adelaide"

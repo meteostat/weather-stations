@@ -1,18 +1,19 @@
 {
     "id": "94868",
     "name": {
-        "en": "St Kilda Harbour RMYS"
+        "en": "Melbourne"
     },
     "country": "AU",
     "region": "VIC",
     "identifiers": {
-        "wmo": "95864",
+        "wmo": "94868",
         "ghcn": "ASN00086071",
-        "mosmix": "94868"
+        "mosmix": "94868",
+        "ghcnh": "ASN00086071"
     },
     "location": {
-        "latitude": -37.9,
-        "longitude": 145.0,
+        "latitude": -37.8167,
+        "longitude": 144.9667,
         "elevation": 35
     },
     "timezone": "Australia/Melbourne"
