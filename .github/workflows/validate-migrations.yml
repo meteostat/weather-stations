@@ -1,7 +1,7 @@
 name: Validate migrations
 
 # Checks the migrations changed in a pull request: the schema
-# (schema-migrations.json) and whether their stations fit the station list,
+# (migrations.schema.json) and whether their stations fit the station list,
 # e.g. that a merge keeps a station which has a file and removes stations
 # which don't. The bulk worker (meteostat/bulk) applies new migrations
 # once the sync-database workflow ran for them.
@@ -11,7 +11,7 @@ on:
     branches: [main]
     paths:
       - 'migrations/**'
-      - 'schema-migrations.json'
+      - 'migrations.schema.json'
       - '.github/workflows/validate-migrations.yml'
   workflow_dispatch:
 
@@ -61,7 +61,7 @@ jobs:
           # YYYY-MM-DD-NN-slug.json, NN counts the migrations of a day (01, 02, ...)
           NAME = re.compile(r"^\d{4}-\d{2}-\d{2}-\d{2}-[a-z0-9]+(-[a-z0-9]+)*\.json$")
 
-          validator = Draft7Validator(json.loads(Path("schema-migrations.json").read_text()))
+          validator = Draft7Validator(json.loads(Path("migrations.schema.json").read_text()))
 
 
           def exists(station: str) -> bool:

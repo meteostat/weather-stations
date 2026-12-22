@@ -1,5 +1,5 @@
 {
-    "$schema": "../schema-migrations.json",
+    "$schema": "../migrations.schema.json",
     "description": "Purged data fetched with the WMO, GHCNh and GHCN IDs of other stations, merged YHID0 into 94174, relocated 95573 (PR 530)",
     "actions": [
         {

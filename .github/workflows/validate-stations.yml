@@ -17,6 +17,7 @@ on:
     paths:
       - 'stations/**'
       - 'schema.json'
+      - 'stations.schema.json'
       - '.github/workflows/validate-stations.yml'
   workflow_dispatch:
 
@@ -47,6 +48,9 @@ jobs:
           python -m pip install "meteostat-cli[contrib]>=0.5.0"
       - name: Validate
         run: meteo station validate --repo . --changed
+      - name: Check that schema.json is a copy of stations.schema.json
+        # schema.json is deprecated and kept as an alias until it's removed
+        run: cmp schema.json stations.schema.json
 
   duplicates:
     name: Check for duplicates
