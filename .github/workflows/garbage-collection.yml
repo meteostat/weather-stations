@@ -51,9 +51,9 @@ jobs:
           does not show that a station is real.
 
           Merged providers (hourly, daily, monthly, ...) only require the station
-          ID, but they combine the data of the other providers, including
-          coordinate-based data. They are ignored, because the providers they are
-          built from are listed in the inventory too.
+          ID (requires == ["id"]), but they combine the data of the other
+          providers, including coordinate-based data. They are ignored, because the
+          providers they are built from are listed in the inventory too.
 
           Writes a Markdown summary of deleted stations to the path given as the
           first argument.
@@ -73,15 +73,6 @@ jobs:
           # Abort if more than this share of all stations would be deleted, which
           # hints at a broken or incomplete inventory
           MAX_DELETE_SHARE = 0.05
-          # Providers which merge the data of other providers
-          MERGED_PROVIDERS = {
-              "hourly",
-              "daily",
-              "monthly",
-              "daily_derived",
-              "monthly_derived",
-              "observations",
-          }
 
 
           def is_station_specific(provider_id: str) -> bool:
@@ -91,11 +82,12 @@ jobs:
               Unknown providers count as station-specific, so a station is only
               deleted if all of its providers are known not to be.
               """
-              if provider_id in MERGED_PROVIDERS:
-                  return False
               spec = provider_service.get_provider(provider_id)
               if spec is None:
                   return True
+              # Merged providers, which combine the data of other providers
+              if spec.requires == ["id"]:
+                  return False
               return not ("latitude" in spec.requires and "longitude" in spec.requires)
 
 
