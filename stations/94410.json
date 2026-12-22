@@ -1,17 +1,18 @@
 {
     "id": "94410",
     "name": {
-        "en": "PORTABLE BTSA (DFES)"
+        "en": "Gascoyne Junction"
     },
     "country": "AU",
     "region": "WA",
     "identifiers": {
-        "wmo": "99150",
-        "ghcn": "ASN00006022"
+        "wmo": "94410",
+        "ghcn": "ASN00006022",
+        "ghcnh": "ASN00006022"
     },
     "location": {
-        "latitude": -25.1,
-        "longitude": 115.2,
+        "latitude": -25.0544,
+        "longitude": 115.21,
         "elevation": 144
     },
     "timezone": "Australia/Perth"

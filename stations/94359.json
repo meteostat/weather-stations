@@ -1,19 +1,19 @@
 {
     "id": "94359",
     "name": {
-        "en": "Clermont Airport"
+        "en": "Clermont"
     },
     "country": "AU",
     "region": "QLD",
     "identifiers": {
-        "wmo": "94395",
+        "wmo": "94359",
         "ghcn": "ASN00035019",
-        "ghcnh": "ASN00035124"
+        "ghcnh": "ASN00035019"
     },
     "location": {
-        "latitude": -22.8,
-        "longitude": 147.6,
-        "elevation": 267
+        "latitude": -22.825,
+        "longitude": 147.6408,
+        "elevation": 273
     },
     "timezone": "Australia/Brisbane"
 }

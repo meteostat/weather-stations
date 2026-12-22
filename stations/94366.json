@@ -1,19 +1,19 @@
 {
     "id": "94366",
     "name": {
-        "en": "Bowen Airport AWS"
+        "en": "Bowen Airport"
     },
     "country": "AU",
     "region": "QLD",
     "identifiers": {
-        "wmo": "94383",
+        "wmo": "94366",
         "ghcn": "ASN00033257",
-        "ghcnh": "ASN00033007"
+        "ghcnh": "ASN00033257"
     },
     "location": {
-        "latitude": -20.0,
-        "longitude": 148.2,
-        "elevation": 8
+        "latitude": -20.0151,
+        "longitude": 148.2152,
+        "elevation": 5
     },
     "timezone": "Australia/Brisbane"
 }

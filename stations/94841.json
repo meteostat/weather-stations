@@ -1,17 +1,18 @@
 {
     "id": "94841",
     "name": {
-        "en": "Warracknabeal Airport"
+        "en": "Warracknabeal"
     },
     "country": "AU",
     "region": "VIC",
     "identifiers": {
-        "wmo": "94920",
-        "ghcn": "ASN00078077"
+        "wmo": "94841",
+        "ghcn": "ASN00078077",
+        "ghcnh": "ASN00078077"
     },
     "location": {
-        "latitude": -36.3,
-        "longitude": 142.4,
+        "latitude": -36.2614,
+        "longitude": 142.405,
         "elevation": 113
     },
     "timezone": "Australia/Melbourne"

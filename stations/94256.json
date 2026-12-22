@@ -1,18 +1,19 @@
 {
     "id": "94256",
     "name": {
-        "en": "Mornington Island Airport"
+        "en": "Mornington Island"
     },
     "country": "AU",
     "region": "QLD",
     "identifiers": {
-        "wmo": "94254",
-        "ghcn": "ASN00029039"
+        "wmo": "94256",
+        "ghcn": "ASN00029039",
+        "ghcnh": "ASN00029039"
     },
     "location": {
-        "latitude": -16.7,
-        "longitude": 139.2,
-        "elevation": 10
+        "latitude": -16.664,
+        "longitude": 139.1837,
+        "elevation": 9
     },
     "timezone": "Australia/Brisbane"
 }

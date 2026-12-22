@@ -1,22 +1,22 @@
 {
     "id": "94865",
     "name": {
-        "en": "Point Cook"
+        "en": "Laverton Aerodrome"
     },
     "country": "AU",
     "region": "VIC",
     "identifiers": {
-        "wmo": "95941",
+        "wmo": "94865",
         "icao": "YMLV",
         "iata": "LAV",
         "ghcn": "ASN00087031",
         "usaf": "948650",
-        "ghcnh": "ASN00087185"
+        "ghcnh": "ASN00087031"
     },
     "location": {
-        "latitude": -37.9,
-        "longitude": 144.8,
-        "elevation": 18
+        "latitude": -37.8565,
+        "longitude": 144.7565,
+        "elevation": 20
     },
     "timezone": "Australia/Melbourne"
 }

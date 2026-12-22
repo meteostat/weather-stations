@@ -6,15 +6,16 @@
     "country": "AU",
     "region": "NSW",
     "identifiers": {
-        "wmo": "95729",
+        "wmo": "94791",
         "icao": "YSCH",
         "ghcn": "ASN00059040",
         "wban": "83504",
-        "mosmix": "94791"
+        "mosmix": "94791",
+        "ghcnh": "ASN00059040"
     },
     "location": {
-        "latitude": -30.3,
-        "longitude": 153.1,
+        "latitude": -30.3107,
+        "longitude": 153.1187,
         "elevation": 5
     },
     "timezone": "Australia/Sydney"

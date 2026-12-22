@@ -6,14 +6,15 @@
     "country": "AU",
     "region": "QLD",
     "identifiers": {
-        "wmo": "94489",
+        "wmo": "94488",
         "iata": "WNR",
-        "ghcn": "ASN00038024"
+        "ghcn": "ASN00038024",
+        "ghcnh": "ASN00038024"
     },
     "location": {
-        "latitude": -25.4,
-        "longitude": 142.7,
-        "elevation": 126
+        "latitude": -25.4197,
+        "longitude": 142.6594,
+        "elevation": 132
     },
     "timezone": "Australia/Brisbane"
 }

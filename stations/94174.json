@@ -1,19 +1,22 @@
 {
     "id": "94174",
     "name": {
-        "en": "Thursday Island"
+        "en": "Horn Island"
     },
     "country": "AU",
     "region": "QLD",
     "identifiers": {
-        "wmo": "94181",
+        "wmo": "94174",
+        "icao": "YHID",
+        "iata": "HID",
         "ghcn": "ASN00027058",
-        "ghcnh": "ASM00094181"
+        "usaf": "941740",
+        "ghcnh": "ASN00027058"
     },
     "location": {
-        "latitude": -10.6,
-        "longitude": 142.2,
-        "elevation": 5
+        "latitude": -10.5844,
+        "longitude": 142.29,
+        "elevation": 4
     },
     "timezone": "Australia/Brisbane"
 }

@@ -1,18 +1,19 @@
 {
     "id": "94922",
     "name": {
-        "en": "ACT PCS2"
+        "en": "Tidbinbilla Nature Reserve"
     },
     "country": "AU",
     "region": "ACT",
     "identifiers": {
-        "wmo": "99146",
-        "ghcn": "ASN00070310"
+        "wmo": "94922",
+        "ghcn": "ASN00070310",
+        "ghcnh": "ASN00070310"
     },
     "location": {
-        "latitude": -35.4,
-        "longitude": 149.0,
-        "elevation": 743
+        "latitude": -35.4408,
+        "longitude": 148.9422,
+        "elevation": 700
     },
     "timezone": "Australia/Sydney"
 }
