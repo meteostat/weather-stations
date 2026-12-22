@@ -7,6 +7,8 @@ on:
       - main
     paths:
       - 'stations/*.json'
+      # The bulk worker applies migrations once this workflow ran for them
+      - 'migrations/*.json'
 
 concurrency:
   group: stations-db
