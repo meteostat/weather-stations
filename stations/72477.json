@@ -7,14 +7,16 @@
     "region": "NV",
     "identifiers": {
         "wmo": "72477",
-        "icao": "K05U",
+        "icao": "KP68",
+        "wban": "03170",
+        "usaf": "724770",
         "ghcn": "USW00003170",
-        "ghcnh": "USW00000170"
+        "ghcnh": "USW00003170"
     },
     "location": {
-        "latitude": 39.6042,
-        "longitude": -116.0051,
-        "elevation": 1816
+        "latitude": 39.6014,
+        "longitude": -116.0056,
+        "elevation": 1809
     },
     "timezone": "America/Los_Angeles"
 }
