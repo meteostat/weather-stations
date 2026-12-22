@@ -44,7 +44,7 @@ def is_model_provider(provider_id: str) -> bool:
     return spec is not None and spec.grade in MODEL_GRADES
 
 
-def get_added_dates() -> dict:
+def get_added_dates() -> dict[str, date]:
     """
     Get the date each station file was last added to the current branch
 
@@ -71,12 +71,12 @@ def get_added_dates() -> dict:
         capture_output=True,
         text=True,
     ).stdout
-    added = {}
-    current = None
+    added: dict[str, date] = {}
+    current: date | None = None
     for line in log.splitlines():
         if line.startswith("@"):
             current = date.fromisoformat(line[1:])
-        elif line.strip():
+        elif line.strip() and current is not None:
             # The log is newest first: keep the most recent addition
             added.setdefault(Path(line).stem, current)
     return added
