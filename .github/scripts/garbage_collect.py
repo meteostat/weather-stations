@@ -46,7 +46,11 @@ def is_model_provider(provider_id: str) -> bool:
 
 def get_added_dates() -> dict:
     """
-    Get the date each station file was last added to the repository
+    Get the date each station file was last added to the current branch
+
+    Only first-parent commits are considered, and their committer date is
+    used: for a merged pull request that is the date of the merge commit
+    (or of the squashed/rebased commit), not when the change was authored.
 
     Requires the full Git history (no shallow clone).
     """
@@ -54,9 +58,11 @@ def get_added_dates() -> dict:
         [
             "git",
             "log",
+            "--first-parent",
+            "--diff-merges=first-parent",
             "--diff-filter=A",
             "--no-renames",
-            "--format=@%as",
+            "--format=@%cs",
             "--name-only",
             "--",
             str(STATIONS_DIR),
