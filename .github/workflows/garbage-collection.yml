@@ -1,8 +1,9 @@
 name: Garbage collection
 
 # Deletes weather stations which are at least one year old and never
-# received any data (observations or model data) according to the inventory
-# (https://data.meteostat.net/inventory.parquet). Changes are proposed
+# received any station-specific data according to the inventory
+# (https://data.meteostat.net/inventory.parquet). Data which is looked up by
+# coordinates only (e.g. ERA5) does not count. Changes are proposed
 # in a pull request for review.
 
 on:
@@ -36,16 +37,23 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "meteostat>=2.3"
+          python -m pip install "meteostat>=2.4"
       - name: Delete stale stations
         run: |
           python - "${{ runner.temp }}/summary.md" <<'PY'
           """
-          Delete weather stations which never received any data
+          Delete weather stations which never received station-specific data
 
           A station is deleted when its file was added to the repository at least
-          MIN_AGE_DAYS ago and the Meteostat inventory lists no data for it from
-          any provider. Model data (forecasts or reanalysis) counts as data.
+          MIN_AGE_DAYS ago and the Meteostat inventory lists no data for it, or only
+          data of providers which require both "latitude" and "longitude" (e.g.
+          ERA5, MET Norway forecasts). Such data exists for any location, so it
+          does not show that a station is real.
+
+          Merged providers (hourly, daily, monthly, ...) only require the station
+          ID, but they combine the data of the other providers, including
+          coordinate-based data. They are ignored, because the providers they are
+          built from are listed in the inventory too.
 
           Writes a Markdown summary of deleted stations to the path given as the
           first argument.
@@ -58,12 +66,37 @@ jobs:
           from pathlib import Path
 
           import meteostat as ms
+          from meteostat.core.providers import provider_service
 
           STATIONS_DIR = Path("stations")
           MIN_AGE_DAYS = 365
           # Abort if more than this share of all stations would be deleted, which
           # hints at a broken or incomplete inventory
           MAX_DELETE_SHARE = 0.05
+          # Providers which merge the data of other providers
+          MERGED_PROVIDERS = {
+              "hourly",
+              "daily",
+              "monthly",
+              "daily_derived",
+              "monthly_derived",
+              "observations",
+          }
+
+
+          def is_station_specific(provider_id: str) -> bool:
+              """
+              Check if a provider's data shows that a station exists
+
+              Unknown providers count as station-specific, so a station is only
+              deleted if all of its providers are known not to be.
+              """
+              if provider_id in MERGED_PROVIDERS:
+                  return False
+              spec = provider_service.get_provider(provider_id)
+              if spec is None:
+                  return True
+              return not ("latitude" in spec.requires and "longitude" in spec.requires)
 
 
           def get_added_dates() -> dict[str, date]:
@@ -106,11 +139,19 @@ jobs:
 
           def get_stations_with_data() -> set[str]:
               """
-              Get all stations with data from at least one provider in the inventory
+              Get all stations with data from a station-specific provider
+
+              Rows without a start or end date hold no records and are ignored.
+              Rows with a completeness of 0 are kept: completeness is rounded, so
+              0 can still mean sparse data over a real period.
               """
               df = ms.inventory().df
               if df is None or df.empty:
                   raise RuntimeError("Inventory is empty")
+              df = df.dropna(subset=["start", "end"])
+              providers = df.index.get_level_values("provider")
+              specific = [p for p in providers.unique() if is_station_specific(p)]
+              df = df[providers.isin(specific)]
               return set(df.index.get_level_values("station").unique())
 
 
@@ -150,8 +191,8 @@ jobs:
                   and added[path.stem] <= cutoff
               ]
 
-              print(f"{len(files)} stations, {len(with_data)} with data")
-              print(f"{len(stale)} stations older than {cutoff} without data")
+              print(f"{len(files)} stations, {len(with_data)} with station-specific data")
+              print(f"{len(stale)} stations older than {cutoff} without station-specific data")
 
               if len(stale) > len(files) * MAX_DELETE_SHARE:
                   raise RuntimeError(
@@ -161,8 +202,9 @@ jobs:
 
               lines = [
                   "Weekly garbage collection of weather stations which were added "
-                  f"before {cutoff} and never received any data "
-                  "according to the [inventory](https://data.meteostat.net/inventory.parquet).",
+                  f"before {cutoff} and never received station-specific data "
+                  "according to the [inventory](https://data.meteostat.net/inventory.parquet). "
+                  "Data of providers which only require coordinates does not count.",
                   "",
                   f"Deletes {len(stale)} station(s):",
                   "",
