@@ -1,7 +1,7 @@
 name: Garbage collection
 
 # Deletes weather stations which are at least one year old and never
-# received non-model observations according to the inventory
+# received any data (observations or model data) according to the inventory
 # (https://data.meteostat.net/inventory.parquet). Changes are proposed
 # in a pull request for review.
 
@@ -41,13 +41,11 @@ jobs:
         run: |
           python - "${{ runner.temp }}/summary.md" <<'PY'
           """
-          Delete weather stations which never received non-model observations
+          Delete weather stations which never received any data
 
           A station is deleted when its file was added to the repository at least
-          MIN_AGE_DAYS ago and the Meteostat inventory lists no provider of
-          observation or record grade for it. Model data (forecasts like DWD MOSMIX
-          or reanalysis like ERA5) does not count, and neither do the merged
-          providers (hourly, daily, monthly), which may consist of model data only.
+          MIN_AGE_DAYS ago and the Meteostat inventory lists no data for it from
+          any provider. Model data (forecasts or reanalysis) counts as data.
 
           Writes a Markdown summary of deleted stations to the path given as the
           first argument.
@@ -60,30 +58,12 @@ jobs:
           from pathlib import Path
 
           import meteostat as ms
-          from meteostat.core.providers import provider_service
-          from meteostat.enumerations import Grade
 
           STATIONS_DIR = Path("stations")
           MIN_AGE_DAYS = 365
           # Abort if more than this share of all stations would be deleted, which
           # hints at a broken or incomplete inventory
           MAX_DELETE_SHARE = 0.05
-          # Providers which merge data of other providers, including model data
-          MERGED_PROVIDERS = {"hourly", "daily", "monthly", "daily_derived", "monthly_derived"}
-          MODEL_GRADES = {Grade.FORECAST, Grade.ANALYSIS}
-
-
-          def is_model_provider(provider_id: str) -> bool:
-              """
-              Check if a provider does not deliver observations
-
-              Unknown providers are treated as observation providers, so stations
-              are only deleted if all of their providers are known model sources.
-              """
-              if provider_id in MERGED_PROVIDERS:
-                  return True
-              spec = provider_service.get_provider(provider_id)
-              return spec is not None and spec.grade in MODEL_GRADES
 
 
           def get_added_dates() -> dict[str, date]:
@@ -124,17 +104,14 @@ jobs:
               return added
 
 
-          def get_observed_stations() -> set:
+          def get_stations_with_data() -> set[str]:
               """
-              Get all stations with at least one non-model provider in the inventory
+              Get all stations with data from at least one provider in the inventory
               """
               df = ms.inventory().df
               if df is None or df.empty:
                   raise RuntimeError("Inventory is empty")
-              providers = df.index.get_level_values("provider").unique()
-              observation_providers = [p for p in providers if not is_model_provider(p)]
-              observed = df[df.index.get_level_values("provider").isin(observation_providers)]
-              return set(observed.index.get_level_values("station").unique())
+              return set(df.index.get_level_values("station").unique())
 
 
           def get_name(path: Path) -> str:
@@ -162,19 +139,19 @@ jobs:
 
               cutoff = date.today() - timedelta(days=MIN_AGE_DAYS)
               added = get_added_dates()
-              observed = get_observed_stations()
+              with_data = get_stations_with_data()
               files = sorted(STATIONS_DIR.glob("*.json"))
 
               stale = [
                   path
                   for path in files
-                  if path.stem not in observed
+                  if path.stem not in with_data
                   and path.stem in added
                   and added[path.stem] <= cutoff
               ]
 
-              print(f"{len(files)} stations, {len(observed)} with observations")
-              print(f"{len(stale)} stations older than {cutoff} without observations")
+              print(f"{len(files)} stations, {len(with_data)} with data")
+              print(f"{len(stale)} stations older than {cutoff} without data")
 
               if len(stale) > len(files) * MAX_DELETE_SHARE:
                   raise RuntimeError(
@@ -184,7 +161,7 @@ jobs:
 
               lines = [
                   "Weekly garbage collection of weather stations which were added "
-                  f"before {cutoff} and never received non-model observations "
+                  f"before {cutoff} and never received any data "
                   "according to the [inventory](https://data.meteostat.net/inventory.parquet).",
                   "",
                   f"Deletes {len(stale)} station(s):",
@@ -209,7 +186,7 @@ jobs:
           branch: garbage-collection
           delete-branch: true
           add-paths: stations/*.json
-          commit-message: Delete stations without observations
-          title: Delete stations without observations
+          commit-message: Delete stations without data
+          title: Delete stations without data
           body-path: ${{ runner.temp }}/summary.md
           labels: garbage-collection
