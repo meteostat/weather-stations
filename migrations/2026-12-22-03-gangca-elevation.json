@@ -1,0 +1,12 @@
+{
+    "$schema": "../schema-migrations.json",
+    "description": "Reset location-based data of Gangca (52754), whose elevation was corrected from 330 to 3302 m (PR 529)",
+    "actions": [
+        {
+            "action": "relocate",
+            "stations": [
+                "52754"
+            ]
+        }
+    ]
+}

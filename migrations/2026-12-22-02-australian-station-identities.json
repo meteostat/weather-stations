@@ -1,0 +1,89 @@
+{
+    "$schema": "../schema-migrations.json",
+    "description": "Purged data fetched with the WMO, GHCNh and GHCN IDs of other stations, merged YHID0 into 94174, relocated 95573 (PR 530)",
+    "actions": [
+        {
+            "action": "purge",
+            "stations": [
+                "94138",
+                "94148",
+                "94174",
+                "94287",
+                "94359",
+                "94366",
+                "94597",
+                "94638",
+                "94653",
+                "94669",
+                "94675",
+                "94695",
+                "94698",
+                "94741",
+                "94865",
+                "94874",
+                "94879",
+                "94958",
+                "95750",
+                "95975",
+                "95984"
+            ],
+            "providers": [
+                "climat",
+                "dwd_poi",
+                "ghcnh",
+                "gsa_synop"
+            ]
+        },
+        {
+            "action": "purge",
+            "stations": [
+                "94256",
+                "94367",
+                "94410",
+                "94439",
+                "94488",
+                "94492",
+                "94530",
+                "94791",
+                "94841",
+                "94868",
+                "94907",
+                "94922",
+                "94942",
+                "94954",
+                "95573",
+                "95600",
+                "95720",
+                "95775"
+            ],
+            "providers": [
+                "climat",
+                "dwd_poi",
+                "gsa_synop"
+            ]
+        },
+        {
+            "action": "purge",
+            "stations": [
+                "91490"
+            ],
+            "providers": [
+                "ghcnd",
+                "ghcnh"
+            ]
+        },
+        {
+            "action": "merge",
+            "stations": [
+                "94174",
+                "YHID0"
+            ]
+        },
+        {
+            "action": "relocate",
+            "stations": [
+                "95573"
+            ]
+        }
+    ]
+}

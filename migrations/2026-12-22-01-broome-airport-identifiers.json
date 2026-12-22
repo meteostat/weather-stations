@@ -1,0 +1,18 @@
+{
+    "$schema": "../schema-migrations.json",
+    "description": "Purged data fetched with Broome Port's WMO and GHCNh IDs from Broome Airport (94203, PR 527)",
+    "actions": [
+        {
+            "action": "purge",
+            "stations": [
+                "94203"
+            ],
+            "providers": [
+                "climat",
+                "dwd_poi",
+                "ghcnh",
+                "gsa_synop"
+            ]
+        }
+    ]
+}
