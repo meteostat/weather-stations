@@ -1,0 +1,81 @@
+name: Validate stations
+
+# Checks the weather stations changed in a pull request with the Meteostat CLI,
+# as described in https://meteostat.net/docs/cli/stations/contributing:
+#
+# - meteo station validate: schema, IDs, country/region codes, coordinates,
+#   timezone, identifiers used by other stations and formatting
+# - meteo station duplicates: other stations which share an identifier or are
+#   close by with a similar name
+#
+# Only changed stations are checked, so existing issues elsewhere in the
+# repository do not block unrelated pull requests.
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'stations/**'
+      - 'schema.json'
+      - '.github/workflows/validate-stations.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-stations-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate changed stations
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The CLI compares against main to find changed stations
+          fetch-depth: 0
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Meteostat CLI
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "meteostat-cli[contrib]>=0.5.0"
+      - name: Validate
+        run: meteo station validate --repo . --changed
+
+  duplicates:
+    name: Check for duplicates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Meteostat CLI
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "meteostat-cli[contrib]>=0.5.0"
+      - name: Find potential duplicates
+        run: |
+          base="$(git merge-base origin/main HEAD)"
+          args=()
+          for file in $(git diff --name-only --diff-filter=d "$base" -- 'stations/*.json'); do
+            args+=(--id "$(basename "$file" .json)")
+          done
+          if [ "${#args[@]}" -eq 0 ]; then
+            echo "No changed stations."
+            exit 0
+          fi
+          # Exits with 1 if potential duplicates were found. If two records are
+          # the same station, merge them with `meteo station edit` and remove
+          # the other with `meteo station delete`.
+          meteo station duplicates --repo . --all "${args[@]}"
