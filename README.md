@@ -33,7 +33,7 @@ The `stations` directory contains one JSON file per weather station. The files a
 
 ### Properties
 
-Each weather station must provide the following properties. Missing values are defined as `null`. The following properties are mandatory and must be present in a station file. Additional properties, like all entries under `identifiers`, are optional and should only be included if set.
+The format of a station file is defined in [`stations.schema.json`](stations.schema.json). Each weather station must provide the following properties. Missing values are defined as `null`. The following properties are mandatory and must be present in a station file. Additional properties, like all entries under `identifiers`, are optional and should only be included if set.
 
 * `id`: Meteostat ID (_String_)
 * `name`: Name in different languages (_Object_)
@@ -52,6 +52,15 @@ Each weather station must provide the following properties. Missing values are d
 * Names of weather stations are capitalized.
 * Use short and descriptive names for a weather station.
 * Many weather stations are located at aerodromes. When naming weather stations please refer to aerodromes, which involve air cargo or passengers, as *airports* and use the term *airfield* if they don't.
+
+## Migrations
+
+Some changes of the station list leave wrong data behind in the Meteostat time series data, e.g. data fetched with another station's identifiers, or data computed for a wrong location. A pull request with such a change should add a migration to the `migrations` directory, which describes the cleanup. Its format is defined in [`migrations.schema.json`](migrations.schema.json).
+The weekly garbage collection adds a delete migration for the stations it removes.
+
+## Deprecated Files
+
+The files `stations.db`, `locations.csv.gz` and `schema.json` in this repository are deprecated. Please use the [SQLite database](https://data.meteostat.net/stations.db) or the [Parquet file](https://data.meteostat.net/stations.parquet) instead of `stations.db` and `locations.csv.gz`, and [`stations.schema.json`](stations.schema.json) instead of `schema.json`.
 
 ## Contributing
 

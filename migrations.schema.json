@@ -1,0 +1,102 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Migration",
+  "description": "A change of the Meteostat time series data which follows from a change of the station list. Actions run in the given order.",
+  "type": "object",
+  "required": ["description", "actions"],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the migration does, in one line"
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "oneOf": [
+          { "$ref": "#/definitions/merge" },
+          { "$ref": "#/definitions/relocate" },
+          { "$ref": "#/definitions/purge" },
+          { "$ref": "#/definitions/delete" }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9$]{5}$"
+    },
+    "stations": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/id" },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "merge": {
+      "description": "Merge the data of the other stations into the first one, then remove theirs. The first station must have a file in stations/, the others must have had one, but no longer.",
+      "type": "object",
+      "required": ["action", "stations"],
+      "properties": {
+        "action": { "const": "merge" },
+        "stations": {
+          "allOf": [{ "$ref": "#/definitions/stations" }, { "minItems": 2 }]
+        }
+      },
+      "additionalProperties": false
+    },
+    "relocate": {
+      "description": "Reset the location-based data (ERA5 gap fills, MET Norway forecasts) of stations whose coordinates were corrected. The new coordinates are taken from their files in stations/.",
+      "type": "object",
+      "required": ["action", "stations"],
+      "properties": {
+        "action": { "const": "relocate" },
+        "stations": { "$ref": "#/definitions/stations" }
+      },
+      "additionalProperties": false
+    },
+    "purge": {
+      "description": "Remove data of stations, optionally only of some providers (IDs as listed by https://api.meteostat.net/providers), granularities or within a period (UTC, both days included)",
+      "type": "object",
+      "required": ["action", "stations"],
+      "properties": {
+        "action": { "const": "purge" },
+        "stations": { "$ref": "#/definitions/stations" },
+        "providers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "granularities": {
+          "type": "array",
+          "items": { "enum": ["hourly", "daily", "monthly"] },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "start": { "$ref": "#/definitions/date" },
+        "end": { "$ref": "#/definitions/date" }
+      },
+      "additionalProperties": false
+    },
+    "delete": {
+      "description": "Remove all data of stations which were removed from stations/",
+      "type": "object",
+      "required": ["action", "stations"],
+      "properties": {
+        "action": { "const": "delete" },
+        "stations": { "$ref": "#/definitions/stations" }
+      },
+      "additionalProperties": false
+    }
+  }
+}
