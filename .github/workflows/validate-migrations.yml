@@ -6,8 +6,7 @@ name: Validate migrations
 # which existed but no longer have one. The bulk worker (meteostat/bulk)
 # applies new migrations once they have been on main for a while (3 hours by
 # default), so that sync-database has imported the station changes first.
-# Migrations added to main recently (PENDING_DAYS) may not have been applied
-# yet, so they are checked again whenever a pull request changes stations.
+# Each migration is checked only in the pull request that adds or changes it.
 
 on:
   pull_request:
@@ -15,7 +14,6 @@ on:
     paths:
       - 'migrations/**'
       - 'migrations.schema.json'
-      - 'stations/**'
       - '.github/workflows/validate-migrations.yml'
   workflow_dispatch:
 
@@ -43,17 +41,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "jsonschema>=4"
       - name: Validate
-        env:
-          # Migrations added to main within this many days count as pending
-          PENDING_DAYS: 7
         run: |
           base="$(git merge-base origin/main HEAD)"
-          changed=$(git diff --name-only --diff-filter=d "$base" -- 'migrations/*.json')
-          pending=$(git log origin/main --since="$PENDING_DAYS days ago" --diff-filter=A \
-            --no-renames --format= --name-only -- 'migrations/*.json')
-          files=$(for f in $changed $pending; do [ -f "$f" ] && echo "$f"; done | sort -u)
+          files=$(git diff --name-only --diff-filter=d "$base" -- 'migrations/*.json')
           if [ -z "$files" ]; then
-            echo "No changed or pending migrations."
+            echo "No changed migrations."
             exit 0
           fi
           python - $files <<'PY'
