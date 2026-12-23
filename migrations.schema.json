@@ -43,7 +43,7 @@
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
     },
     "merge": {
-      "description": "Merge the data of the other stations into the first one, then remove theirs. The first station must have a file in stations/, the others must not.",
+      "description": "Merge the data of the other stations into the first one, then remove theirs. The first station must have a file in stations/, the others must have had one, but no longer.",
       "type": "object",
       "required": ["action", "stations"],
       "properties": {
@@ -65,7 +65,7 @@
       "additionalProperties": false
     },
     "purge": {
-      "description": "Remove data of stations, optionally only of some providers, granularities or within a period (UTC, both days included)",
+      "description": "Remove data of stations, optionally only of some providers (IDs as listed by https://api.meteostat.net/providers), granularities or within a period (UTC, both days included)",
       "type": "object",
       "required": ["action", "stations"],
       "properties": {

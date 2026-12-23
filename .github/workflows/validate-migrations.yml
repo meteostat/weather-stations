@@ -3,9 +3,11 @@ name: Validate migrations
 # Checks the migrations changed in a pull request: the schema
 # (migrations.schema.json) and whether their stations fit the station list,
 # e.g. that a merge keeps a station which has a file and removes stations
-# which don't. The bulk worker (meteostat/bulk) applies new migrations
-# once they have been on main for a while (3 hours by default), so that
-# sync-database has imported the station changes first.
+# which existed but no longer have one. The bulk worker (meteostat/bulk)
+# applies new migrations once they have been on main for a while (3 hours by
+# default), so that sync-database has imported the station changes first.
+# Migrations added to main recently (PENDING_DAYS) may not have been applied
+# yet, so they are checked again whenever a pull request changes stations.
 
 on:
   pull_request:
@@ -13,6 +15,7 @@ on:
     paths:
       - 'migrations/**'
       - 'migrations.schema.json'
+      - 'stations/**'
       - '.github/workflows/validate-migrations.yml'
   workflow_dispatch:
 
@@ -40,11 +43,17 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "jsonschema>=4"
       - name: Validate
+        env:
+          # Migrations added to main within this many days count as pending
+          PENDING_DAYS: 7
         run: |
           base="$(git merge-base origin/main HEAD)"
-          files=$(git diff --name-only --diff-filter=d "$base" -- 'migrations/*.json')
+          changed=$(git diff --name-only --diff-filter=d "$base" -- 'migrations/*.json')
+          pending=$(git log origin/main --since="$PENDING_DAYS days ago" --diff-filter=A \
+            --no-renames --format= --name-only -- 'migrations/*.json')
+          files=$(for f in $changed $pending; do [ -f "$f" ] && echo "$f"; done | sort -u)
           if [ -z "$files" ]; then
-            echo "No changed migrations."
+            echo "No changed or pending migrations."
             exit 0
           fi
           python - $files <<'PY'
@@ -54,7 +63,9 @@ jobs:
 
           import json
           import re
+          import subprocess
           import sys
+          import urllib.request
           from pathlib import Path
 
           from jsonschema import Draft7Validator
@@ -65,8 +76,52 @@ jobs:
           validator = Draft7Validator(json.loads(Path("migrations.schema.json").read_text()))
 
 
+          def get_providers() -> set[str] | None:
+              """
+              Get the IDs of all Meteostat providers, or None if the API can't
+              be reached (then providers are not checked)
+              """
+              try:
+                  with urllib.request.urlopen("https://api.meteostat.net/providers", timeout=30) as response:
+                      return {provider["id"] for provider in json.load(response)["data"]}
+              except Exception as exc:  # pylint: disable=broad-except
+                  print(f"::warning::Providers not checked, could not load them: {exc}")
+                  return None
+
+
+          PROVIDERS = get_providers()
+
+
           def exists(station: str) -> bool:
               return Path("stations", f"{station}.json").exists()
+
+
+          def existed(station: str) -> bool:
+              """
+              Check if a station had a file at some point, so that a mistyped
+              ID in a merge or delete does not pass for a removed station
+              """
+              return bool(subprocess.run(
+                  ["git", "rev-list", "-1", "HEAD", "--", f"stations/{station}.json"],
+                  check=True, capture_output=True, text=True,
+              ).stdout.strip())
+
+
+          def specific(error):
+              """
+              Narrow an action's oneOf error down to the errors of the branch
+              whose "action" matches, e.g. an unknown provider in a purge
+              """
+              if error.validator != "oneOf" or not error.context:
+                  return error
+              branches = {}
+              for sub in error.context:
+                  branches.setdefault(sub.relative_schema_path[0], []).append(sub)
+              matching = [
+                  subs for subs in branches.values()
+                  if not any(list(sub.relative_path)[:1] == ["action"] for sub in subs)
+              ]
+              return specific(matching[0][0]) if len(matching) == 1 else error
 
 
           def check(path: Path) -> list[str]:
@@ -78,7 +133,7 @@ jobs:
                   return [f"invalid JSON: {exc}"]
               errors = [
                   f"{'/'.join(map(str, e.absolute_path)) or '(root)'}: {e.message}"
-                  for e in validator.iter_errors(migration)
+                  for e in map(specific, validator.iter_errors(migration))
               ]
               if errors:
                   return errors
@@ -93,10 +148,23 @@ jobs:
                           f"{where}: {s} is merged into {main}, but still has a station file"
                           for s in duplicates if exists(s)
                       ]
+                      errors += [
+                          f"{where}: {s} is merged into {main}, but never had a station file (typo?)"
+                          for s in duplicates if not exists(s) and not existed(s)
+                      ]
                   elif kind == "delete":
                       errors += [f"{where}: {s} still has a station file" for s in stations if exists(s)]
+                      errors += [
+                          f"{where}: {s} never had a station file (typo?)"
+                          for s in stations if not exists(s) and not existed(s)
+                      ]
                   else:
                       errors += [f"{where}: {s} has no station file" for s in stations if not exists(s)]
+                  if kind == "purge" and PROVIDERS is not None:
+                      errors += [
+                          f"{where}: unknown provider {p} (see https://api.meteostat.net/providers)"
+                          for p in action.get("providers", []) if p not in PROVIDERS
+                      ]
                   if kind == "purge" and action.get("start", "") > action.get("end", "9999"):
                       errors.append(f"{where}: start is after end")
               return errors

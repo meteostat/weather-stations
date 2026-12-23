@@ -3,8 +3,9 @@ name: Garbage collection
 # Deletes weather stations which are at least one year old and never
 # received any station-specific data according to the inventory
 # (https://data.meteostat.net/inventory.parquet). Data which is looked up by
-# coordinates only (e.g. ERA5) does not count. Changes are proposed
-# in a pull request for review.
+# coordinates only (e.g. ERA5) does not count. A delete migration removes
+# their remaining (coordinate-based) data from the bulk data. Changes are
+# proposed in a pull request for review.
 
 on:
   workflow_dispatch:
@@ -55,8 +56,9 @@ jobs:
           providers, including coordinate-based data. They are ignored, because the
           providers they are built from are listed in the inventory too.
 
-          Writes a Markdown summary of deleted stations to the path given as the
-          first argument.
+          Adds a delete migration (migrations/), so that the bulk worker removes
+          the data left behind, and writes a Markdown summary of deleted stations
+          to the path given as the first argument.
           """
 
           import json
@@ -69,6 +71,7 @@ jobs:
           from meteostat.core.providers import provider_service
 
           STATIONS_DIR = Path("stations")
+          MIGRATIONS_DIR = Path("migrations")
           MIN_AGE_DAYS = 365
           # Abort if more than this share of all stations would be deleted, which
           # hints at a broken or incomplete inventory
@@ -155,6 +158,28 @@ jobs:
                   return json.load(file).get("name", {}).get("en", "")
 
 
+          def write_migration(stations: list[str]) -> Path:
+              """
+              Write a migration which deletes the data of removed stations
+
+              Named YYYY-MM-DD-NN-garbage-collection.json, where NN is the next
+              free number of the day
+              """
+              today = date.today().isoformat()
+              taken = [
+                  int(path.name[11:13])
+                  for path in MIGRATIONS_DIR.glob(f"{today}-[0-9][0-9]-*.json")
+              ]
+              path = MIGRATIONS_DIR / f"{today}-{max(taken, default=0) + 1:02d}-garbage-collection.json"
+              migration = {
+                  "$schema": "../migrations.schema.json",
+                  "description": f"Deleted the data of {len(stations)} station(s) removed by garbage collection",
+                  "actions": [{"action": "delete", "stations": stations}],
+              }
+              path.write_text(json.dumps(migration, indent=4) + "\n", encoding="utf-8")
+              return path
+
+
           def main(summary_path: str) -> None:
               """
               Delete stale stations and write a summary
@@ -207,6 +232,9 @@ jobs:
                   name = get_name(path).replace("|", "\\|")
                   lines.append(f"| `{path.stem}` | {name} | {added[path.stem]} |")
                   path.unlink()
+              if stale:
+                  migration = write_migration([path.stem for path in stale])
+                  lines += ["", f"Adds the migration `{migration}`, which deletes their data."]
 
               Path(summary_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -219,7 +247,9 @@ jobs:
         with:
           branch: garbage-collection
           delete-branch: true
-          add-paths: stations/*.json
+          add-paths: |
+            stations/*.json
+            migrations/*.json
           commit-message: Delete stations without data
           title: Delete stations without data
           body-path: ${{ runner.temp }}/summary.md

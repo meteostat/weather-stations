@@ -55,7 +55,7 @@ The format of a station file is defined in [`stations.schema.json`](stations.sch
 
 ## Migrations
 
-Some changes of the station list leave wrong data behind in the Meteostat time series data, e.g. data fetched with another station's identifiers, or data computed for a wrong location. A pull request with such a change should add a migration to the `migrations` directory, which describes the cleanup. Its format is defined in [`migrations.schema.json`](migrations.schema.json).
+Some changes of the station list leave wrong data behind in the Meteostat time series data, e.g. data fetched with another station's identifiers, or data computed for a wrong location. A pull request with such a change should add a migration to the `migrations` directory, which describes the cleanup. Its format is defined in [`migrations.schema.json`](migrations.schema.json). The weekly garbage collection adds a delete migration for the stations it removes.
 
 ## Deprecated Files
 
