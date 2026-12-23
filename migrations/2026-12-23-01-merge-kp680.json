@@ -1,0 +1,13 @@
+{
+    "$schema": "../migrations.schema.json",
+    "description": "Merged KP680 into 72477 (Eureka Airport, NV), the same station (PR 533). 72477 itself was already relocated.",
+    "actions": [
+        {
+            "action": "merge",
+            "stations": [
+                "72477",
+                "KP680"
+            ]
+        }
+    ]
+}
