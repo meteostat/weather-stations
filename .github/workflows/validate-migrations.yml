@@ -4,7 +4,8 @@ name: Validate migrations
 # (migrations.schema.json) and whether their stations fit the station list,
 # e.g. that a merge keeps a station which has a file and removes stations
 # which don't. The bulk worker (meteostat/bulk) applies new migrations
-# once the sync-database workflow ran for them.
+# once they have been on main for a while (3 hours by default), so that
+# sync-database has imported the station changes first.
 
 on:
   pull_request:
