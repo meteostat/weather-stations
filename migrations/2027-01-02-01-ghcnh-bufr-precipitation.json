@@ -3668,6 +3668,42 @@
                 "prcp"
             ],
             "start": "2026-03-30"
+        },
+        {
+            "action": "purge",
+            "stations": [
+                "10730",
+                "13597",
+                "70321",
+                "70333",
+                "78367",
+                "80110",
+                "82791",
+                "91245",
+                "BFY6K",
+                "KDEW0",
+                "KDUG0",
+                "KFEW0",
+                "KFLG0",
+                "KGFK0",
+                "KGWO0",
+                "KHSE0",
+                "KOQT0",
+                "KPIR0",
+                "KPNC0",
+                "KRDM0",
+                "OOWL9"
+            ],
+            "providers": [
+                "ghcnh"
+            ],
+            "parameters": [
+                "prcp"
+            ],
+            "granularities": [
+                "monthly"
+            ],
+            "start": "2026-03-01"
         }
     ]
 }
