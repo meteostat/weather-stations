@@ -65,7 +65,7 @@
       "additionalProperties": false
     },
     "purge": {
-      "description": "Remove data of stations, optionally only of some providers (IDs as listed by https://api.meteostat.net/providers), granularities or within a period (UTC, both days included)",
+      "description": "Remove data of stations, optionally only of some providers (IDs as listed by https://api.meteostat.net/providers), parameters, granularities or within a period (UTC, both days included)",
       "type": "object",
       "required": ["action", "stations"],
       "properties": {
@@ -74,6 +74,32 @@
         "providers": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "cldc",
+              "coco",
+              "prcp",
+              "pres",
+              "rhum",
+              "snow",
+              "snwd",
+              "temp",
+              "tmax",
+              "tmin",
+              "tsun",
+              "txmn",
+              "txmx",
+              "vsby",
+              "wdir",
+              "wpgt",
+              "wspd"
+            ]
+          },
           "minItems": 1,
           "uniqueItems": true
         },
